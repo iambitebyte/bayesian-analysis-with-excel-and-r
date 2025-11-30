@@ -1,0 +1,9 @@
+library(rethinking)
+cards <- quap(
+alist(
+honors ~ dbinom( honors + plain ,p) , # likelihood
+p ~ dunif(0,1) # flat prior
+) ,
+data=list(honors=4, plain=9) )
+# summarize quadratic approximation
+precis( cards , digits = 5)

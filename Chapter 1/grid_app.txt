@@ -1,0 +1,8 @@
+library(rethinking)
+grid <- seq( from=0 , to=1 , length.out=1000 )
+prior <- rep(1,1000)
+likelihood <- dbinom( x = 20 , size = 100 , prob = grid )
+posterior <- likelihood * prior
+posterior <- posterior / sum(posterior)
+poll_means <- sample( grid , size = 1000 , replace = TRUE , prob  = posterior )
+PI( poll_means , prob=0.95 )

@@ -1,0 +1,198 @@
+Option Base 1
+Option Explicit
+
+Dim MuCount As Integer, SigmaCount As Integer
+Dim LowSigma As Double, HighSigma As Double
+Dim LowMu As Double, HighMu As Double
+Dim MuArray() As Double
+Dim SigmaArray() As Double
+Dim FactorCombs() As Double
+Dim PostProduct() As Double
+Dim SumLogLike() As Double
+Dim ObservedCounts As Integer
+Dim ValCount As Integer
+Dim LogLikeMatrix() As Double
+
+
+Sub Driver()
+
+Application.ScreenUpdating = False
+Mu
+Sigma
+PopulateFactorArrays
+LoadData
+LogLike
+PostProds
+Application.ScreenUpdating = True
+
+End Sub
+
+
+Sub Mu()
+
+Dim MuIncrement As Double, i As Integer
+
+LowMu = 198.6
+HighMu = 208.6
+MuCount = 100
+
+MuIncrement = (HighMu - LowMu) / (MuCount - 1)
+
+
+ReDim MuArray(MuCount, 2)
+MuArray(1, 1) = LowMu
+
+For i = 2 To MuCount
+    MuArray(i, 1) = MuArray(i - 1, 1) + MuIncrement
+Next i
+
+End Sub
+
+
+Sub Sigma()
+
+Dim SigmaIncrement As Double
+Dim i As Integer
+
+LowSigma = 39.7
+HighSigma = 41.7
+SigmaCount = 100
+
+SigmaIncrement = (HighSigma - LowSigma) / (SigmaCount - 1)
+
+ReDim SigmaArray(SigmaCount, 2)
+SigmaArray(1, 1) = LowSigma
+
+For i = 2 To SigmaCount
+    SigmaArray(i, 1) = SigmaArray(i - 1, 1) + SigmaIncrement
+Next i
+
+End Sub
+Sub PopulateFactorArrays()
+
+Dim RowNum As Integer, i As Integer, j As Integer
+
+ValCount = MuCount * SigmaCount
+ReDim FactorCombs(ValCount + 1, 2)
+RowNum = 1
+
+For i = 1 To SigmaCount
+    For j = 1 To MuCount
+        FactorCombs(RowNum, 1) = MuArray(j, 1)
+        FactorCombs(RowNum, 2) = SigmaArray(i, 1)
+        RowNum = RowNum + 1
+    Next j
+Next i
+
+End Sub
+
+
+Sub LoadData()
+Dim Obs As Range
+Dim Repeat As Integer, Remain As Integer
+Dim i As Integer, j As Integer, k As Integer
+
+Set Obs = ActiveSheet.Range(Cells(2, 1), Cells(301, 1))
+ObservedCounts = Obs.Rows.Count
+
+ReDim LogLikeMatrix(ValCount, 5)
+ReDim SumLogLike(ValCount)
+
+Remain = ValCount Mod ObservedCounts
+Repeat = (ValCount - Remain) / ObservedCounts
+For i = 1 To ValCount
+
+    LogLikeMatrix(i, 2) = FactorCombs(i, 1)
+    LogLikeMatrix(i, 3) = FactorCombs(i, 2)
+
+Next
+
+
+k = 1
+For i = 1 To Repeat
+    For j = 1 To ObservedCounts
+        LogLikeMatrix(k, 1) = Obs(j)
+        k = k + 1
+    Next j
+Next i
+
+k = 1
+For i = Repeat * ObservedCounts + 1 To ValCount
+    LogLikeMatrix(i, 1) = Obs(k)
+    k = k + 1
+Next i
+
+End Sub
+
+Sub LogLike()
+
+Dim i As Integer, j As Integer, k As Integer
+Dim CurrentMean As Double, CurrentSigma As Double
+
+Worksheets.Add
+Activesheet.Name = "Output"
+
+For i = 1 To ValCount
+    ActiveSheet.Cells(i + 1, 1) = LogLikeMatrix(i, 1)
+    ActiveSheet.Cells(i + 1, 2) = LogLikeMatrix(i, 2)
+    ActiveSheet.Cells(i + 1, 3) = LogLikeMatrix(i, 3)
+Next i
+
+ActiveSheet.Cells(1, 1) = "Height"
+ActiveSheet.Cells(1, 2) = "Mu"
+ActiveSheet.Cells(1, 3) = "Sigma"
+ActiveSheet.Cells(1, 4) = "LL"
+ActiveSheet.Cells(1, 5) = "Prod"
+ActiveSheet.Cells(1, 6) = "Prob"
+
+For i = 1 To ValCount
+    ActiveSheet.Cells(i + 1, 1) = LogLikeMatrix(i, 1)
+    ActiveSheet.Cells(i + 1, 2) = LogLikeMatrix(i, 2)
+    ActiveSheet.Cells(i + 1, 3) = LogLikeMatrix(i, 3)
+Next i
+
+For j = 1 To ValCount
+    CurrentMean = LogLikeMatrix(j, 2)
+    CurrentSigma = LogLikeMatrix(j, 3)
+    For i = 1 To ObservedCounts
+
+        LogLikeMatrix(i, 4) = Application.WorksheetFunction.Norm_Dist
+ (LogLikeMatrix(i, 1), CurrentMean, CurrentSigma, False)
+
+        SumLogLike(j) = SumLogLike(j) + Log(LogLikeMatrix(i, 4))
+        
+    Next i
+    ActiveSheet.Cells(j + 1, 4) = SumLogLike(j)
+    
+Next j
+End Sub
+
+Sub PostProds()
+
+Dim i As Integer
+Dim UniformSigma As Double
+Dim PostProbs() As Double
+Dim MaxProd As Double
+
+ReDim PostProduct(ValCount)
+ReDim PostProbs(ValCount)
+
+UniformSigma = Log(1 / 50)
+
+
+For i = 1 To ValCount
+PostProduct(i) = SumLogLike(i) + Log(Application.WorksheetFunction.Norm_Dist
+(FactorCombs(i, 1), 204, 41, False)) + UniformSigma
+    ActiveSheet.Cells(i + 1, 5) = PostProduct(i)
+Next i
+
+MaxProd = WorksheetFunction.Max(PostProduct)
+
+For i = 1 To ValCount 
+    PostProbs(i) = Exp(PostProduct(i) - MaxProd)
+    ActiveSheet.Cells(i + 1, 6) = PostProbs(i)
+Next i
+
+End Sub
+
+

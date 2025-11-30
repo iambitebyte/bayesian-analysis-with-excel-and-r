@@ -1,0 +1,30 @@
+library(tibble)
+# Establish quantiles for a grid
+grid_qs <- seq(0, 1, by = 0.25)
+grid_qs
+# Get the prior density for each value on the grid
+prior <- dbeta(grid_qs, 31, 27)
+prior
+# Get the likelihood for each value on the grid
+likelihood <- dbinom(8, 20, prob = grid_qs)
+likelihood
+# Multiply to get the posterior
+raw_posterior <- prior * likelihood
+raw_posterior
+# Note that raw_posterior sums to 0.632, not 1.00
+sum(raw_posterior)
+# Rescale posterior so that its sum is 1.00
+rescaled_posterior <- raw_posterior / sum(raw_posterior)
+rescaled_posterior
+sum(rescaled_posterior)
+# Prepare a data frame with pertinent values
+grid_app_df <- data.frame(grid_qs, prior, likelihood,
+raw_posterior, rescaled_posterior)
+grid_app_df
+# Prepare a table with pertinent values
+grid_data <- tibble(grid = grid_qs,
+prior = prior,
+likelihood = likelihood,
+`prior x likelihood` = raw_posterior,
+posterior = rescaled_posterior)
+grid_data

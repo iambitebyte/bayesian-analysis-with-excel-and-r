@@ -1,0 +1,21 @@
+# Establish quantiles for a grid
+grid_qs <- seq(0, 1, by = 0.25)
+grid_qs
+# Get the prior density for each value on the grid
+prior <- dbeta(grid_qs, shape1 = 31, shape2 = 27)
+prior
+# Get the likelihood for each value on the grid
+likelihood <- dbinom(x = 8, size = 20, prob = grid_qs)
+likelihood
+# Multiply to get the posterior
+raw_posterior <- prior * likelihood
+raw_posterior
+# Standardize the posterior
+rescaled_posterior <- raw_posterior/sum(raw_posterior)
+rescaled_posterior
+# Calculate the posterior using dbeta
+alt_posterior <- dbeta(grid_qs, shape1 = 31 + 8, shape2 = 27 + 12)
+alt_posterior
+# Standardize dbeta's version of posterior
+dbeta_posterior <- alt_posterior/sum(alt_posterior)
+dbeta_posterior

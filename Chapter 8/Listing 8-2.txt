@@ -1,0 +1,19 @@
+library(rethinking)
+
+#Here you'll want to use the setwd function to tell R where on your 
+#computer to find the csv file with the input data. For example:
+#setwd  ("C:/Users/Documents/Pearson Bayes/Edits/Ch 8/TestDataSet")
+
+setwd("C:/Users/conra/Documents/Pearson Bayes/Edits/Ch 8/Test")
+data_in <-read.csv("ulam example.csv")
+model <- ulam(
+		alist(
+			outcome ~ dnorm( mu , sigma ) ,
+			mu <- a[hospital] + b[hospital]* history  ,
+			a[hospital] ~ dnorm( 1 , 0.1 ) ,
+			b[hospital] ~ dnorm( 0 , 0.3 ) ,
+			sigma ~ dexp( 1 )
+			) , data=data_in , chains=1 )
+
+precis( model , depth=2 )
+

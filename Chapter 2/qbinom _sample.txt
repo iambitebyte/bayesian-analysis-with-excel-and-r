@@ -1,0 +1,6 @@
+p <- seq(0, .15, by = .01)
+p
+size <- 100
+prob <- .05
+qbinom(p,size,prob)
+qbinom(p,100,.05)

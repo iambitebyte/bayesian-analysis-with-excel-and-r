@@ -1,0 +1,5 @@
+p <- seq(0, 1, length=11)
+for(i in 1:11) {
+x=integrate(function(p) dbeta(p, 10, 7), 0, p[i])
+print (x)
+}

@@ -1,0 +1,6 @@
+x <- seq( from = 0, to = 1, length.out = 101 )
+Wins <- 10
+Losses <- 7
+density.out = dbeta( x , Wins , Losses )
+write.csv(density.out, "beta_density.csv")
+

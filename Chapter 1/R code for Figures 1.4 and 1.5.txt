@@ -1,0 +1,5 @@
+xvals <- seq (0.005,0.01,by=0.00001)
+plot(xvals,dbinom(300,40000,xvals),type='l',lwd=3)
+
+xvals <- seq (0.005,0.01,by=0.00001)
+plot(xvals,dbeta(xvals,300,40000),type='l',lwd=3)
